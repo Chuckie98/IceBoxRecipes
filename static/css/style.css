@@ -307,7 +307,8 @@ a:hover {
   font-weight: 600;
 }
 
-.field input {
+.field input,
+.field select {
   width: 100%;
   padding: 10px 12px;
   border: 1px solid var(--color-border);
@@ -318,14 +319,28 @@ a:hover {
   font-size: 15px;
 }
 
-.field input:focus {
+.field input:focus,
+.field select:focus {
   outline: 2px solid var(--color-primary);
   outline-offset: 1px;
   border-color: var(--color-primary);
 }
 
-.field input[aria-invalid="true"] {
+.field input[aria-invalid="true"],
+.field select[aria-invalid="true"] {
   border-color: var(--color-danger);
+}
+
+.field__optional {
+  font-weight: 400;
+  color: var(--color-muted);
+}
+
+/* 同一行里并排的两个字段（数量 + 单位） */
+.field-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
 }
 
 .field__hint {
@@ -358,6 +373,117 @@ a:hover {
   color: var(--color-danger);
 }
 
+.alert--success {
+  background: var(--color-primary-light);
+  border-color: #b9dfc9;
+  color: var(--color-primary-dark);
+}
+
+/* ---------- 我的冰箱 ---------- */
+
+.page-title {
+  margin: 0 0 4px;
+  font-size: 26px;
+}
+
+.page-subtitle {
+  margin: 0 0 20px;
+}
+
+/* 左边登记表单，右边食材列表 */
+.fridge-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.fridge-layout h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+
+.fridge-layout .card > .muted {
+  margin: 0 0 16px;
+  font-size: 14px;
+}
+
+.food-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.food {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.food:first-child {
+  padding-top: 0;
+}
+
+.food:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.food__info {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.food__name {
+  font-weight: 600;
+}
+
+/* 食材名称后面的分类标签 */
+.tag {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--color-bg);
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 400;
+  vertical-align: 1px;
+}
+
+.food__meta,
+.food__notes {
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
+/* 剩余时间标签：正常 / 即将到期 / 已过期 */
+.food__status {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.food__status--fresh {
+  background: var(--color-primary-light);
+  color: var(--color-primary-dark);
+}
+
+.food__status--soon {
+  background: #fff3df;
+  color: #9a5b00;
+}
+
+.food__status--expired {
+  background: var(--color-danger-light);
+  color: var(--color-danger);
+}
+
 /* ---------- 页脚 ---------- */
 
 .site-footer {
@@ -385,5 +511,10 @@ a:hover {
 
   .auth-card {
     padding: 24px 20px;
+  }
+
+  /* 窄屏下表单和列表上下排列 */
+  .fridge-layout {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

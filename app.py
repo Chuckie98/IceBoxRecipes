@@ -1,4 +1,4 @@
-"""Flask 应用：配置、认证接口蓝图注册、静态页面路由。"""
+"""Flask 应用：配置、接口蓝图注册、静态页面路由。"""
 
 import os
 import secrets
@@ -10,6 +10,7 @@ from werkzeug.exceptions import HTTPException
 
 from auth import bp as auth_bp
 from db import close_db, init_db
+from foods import bp as foods_bp
 
 ROOT = Path(__file__).resolve().parent
 
@@ -63,6 +64,7 @@ def create_app(instance_dir=None, config=None):
 
     app.teardown_appcontext(close_db)
     app.register_blueprint(auth_bp)
+    app.register_blueprint(foods_bp)
 
     with app.app_context():
         init_db()

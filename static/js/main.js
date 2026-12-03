@@ -35,10 +35,39 @@ const API = (() => {
     register: (body) => request("/api/register", { method: "POST", body }),
     login: (body) => request("/api/login", { method: "POST", body }),
     logout: () => request("/api/logout", { method: "POST" }),
+    // 食材：listFoods 返回 { foods: [...] }，createFood 返回 { food: {...} }
+    listFoods: () => request("/api/foods"),
+    createFood: (body) => request("/api/foods", { method: "POST", body }),
   };
 })();
 
-// 校验规则，与后端 auth.py 保持一致：通过返回 true，否则返回错误提示
+// 食材的可选分类和单位，与后端 foods.py 的 CATEGORIES、UNITS 保持一致
+const FOOD_CATEGORIES = ["蔬菜", "水果", "肉禽", "水产", "蛋奶", "豆制品", "熟食", "主食", "调味料", "饮品", "其他"];
+const FOOD_UNITS = ["个", "克", "公斤", "毫升", "升", "袋", "包", "盒", "瓶", "罐", "块", "把", "根", "片", "份"];
+
+// 换行、制表符等控制字符，食材名称和备注里不允许出现
+const CONTROL_CHARACTERS = /[\x00-\x1f\x7f]/;
+
+// 解析 YYYY-MM-DD 格式的日期；不是真实日期时返回 null。
+// 统一用 UTC 零点表示"日历上的某一天"，这样两个日期相减不受时区和夏令时影响
+function parseDate(value) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return null;
+  const date = new Date(Date.UTC(match[1], match[2] - 1, match[3]));
+  const isRealDate =
+    date.getUTCFullYear() === Number(match[1]) &&
+    date.getUTCMonth() === Number(match[2]) - 1 &&
+    date.getUTCDate() === Number(match[3]);
+  return isRealDate ? date : null;
+}
+
+// 用户所在时区的"今天"，同样换算成 UTC 零点，方便和 parseDate 的结果比较
+function todayDate() {
+  const now = new Date();
+  return new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+}
+
+// 校验规则，与后端 auth.py、foods.py 保持一致：通过返回 true，否则返回错误提示
 const Validators = {
   username(value) {
     return /^[A-Za-z0-9_\u4e00-\u9fff]{2,20}$/.test(value)
@@ -52,6 +81,34 @@ const Validators = {
     return /^(?=.*[A-Za-z])(?=.*\d)[\s\S]{8,64}$/.test(value)
       ? true
       : "密码需为 8~64 位，且同时包含字母和数字";
+  },
+  foodName(value) {
+    if (!value) return "请输入食材名称";
+    return value.length <= 50 && !CONTROL_CHARACTERS.test(value)
+      ? true
+      : "食材名称不能超过 50 个字符，且不能包含换行等控制字符";
+  },
+  foodCategory(value) {
+    return FOOD_CATEGORIES.includes(value) ? true : "请选择食材分类";
+  },
+  // 数量按输入框里的原始文本校验：只接受普通写法的数字（最多两位小数）
+  foodQuantity(value) {
+    return /^\d*(?:\.\d{1,2})?$/.test(value) && Number(value) > 0 && Number(value) <= 9999
+      ? true
+      : "数量需为大于 0 且不超过 9999 的数字，最多两位小数";
+  },
+  foodUnit(value) {
+    return FOOD_UNITS.includes(value) ? true : "请选择数量单位";
+  },
+  foodExpiryDate(value) {
+    const date = parseDate(value);
+    if (!date) return "请输入有效的到期日期";
+    return date >= todayDate() ? true : "到期日期不能早于今天";
+  },
+  foodNotes(value) {
+    return value.length <= 200 && !CONTROL_CHARACTERS.test(value)
+      ? true
+      : "备注不能超过 200 个字符，且不能包含换行等控制字符";
   },
 };
 

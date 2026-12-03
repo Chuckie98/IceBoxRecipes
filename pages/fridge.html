@@ -15,14 +15,75 @@
   </header>
 
   <main class="page container">
-    <section class="card">
-      <h1>我的冰箱</h1>
-      <p>你好，<strong id="fridge-username"></strong>！</p>
-      <p class="muted">这里会显示你冰箱里的食材和保质期，功能正在开发中。</p>
-      <p id="fridge-error" class="alert alert--danger" role="alert" hidden></p>
-    </section>
+    <h1 class="page-title">我的冰箱</h1>
+
+    <p id="fridge-error" class="alert alert--danger" role="alert" hidden></p>
+
+    <!-- 确认已登录后才显示，避免未登录时闪现表单 -->
+    <div id="fridge-content" hidden>
+      <p class="page-subtitle muted">你好，<strong id="fridge-username"></strong>！把放进去的食材记下来，到期前提醒你。</p>
+
+      <div class="fridge-layout">
+        <section class="card" aria-labelledby="food-form-title">
+          <h2 id="food-form-title">登记食材</h2>
+          <p class="muted">刚放进冰箱的食材，在这里记一笔。</p>
+
+          <div id="form-alert" class="alert alert--danger" role="alert" hidden></div>
+          <p id="form-success" class="alert alert--success" role="status" hidden></p>
+
+          <form id="food-form" novalidate>
+            <div class="field">
+              <label for="name">食材名称</label>
+              <input id="name" name="name" type="text" maxlength="50" aria-describedby="name-error">
+              <p class="field__error" id="name-error"></p>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="quantity">数量</label>
+                <input id="quantity" name="quantity" type="number" min="0" max="9999" step="1" inputmode="decimal" aria-describedby="quantity-error">
+                <p class="field__error" id="quantity-error"></p>
+              </div>
+
+              <div class="field">
+                <label for="unit">单位</label>
+                <select id="unit" name="unit" aria-describedby="unit-error"></select>
+                <p class="field__error" id="unit-error"></p>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="category">分类</label>
+              <select id="category" name="category" aria-describedby="category-error"></select>
+              <p class="field__error" id="category-error"></p>
+            </div>
+
+            <div class="field">
+              <label for="expires_on">到期日期</label>
+              <input id="expires_on" name="expires_on" type="date" aria-describedby="expires_on-hint expires_on-error">
+              <p class="field__hint" id="expires_on-hint">按包装上的保质期填写；散装的按预计能放的时长估一个。</p>
+              <p class="field__error" id="expires_on-error"></p>
+            </div>
+
+            <div class="field">
+              <label for="notes">备注 <span class="field__optional">（选填）</span></label>
+              <input id="notes" name="notes" type="text" maxlength="200" aria-describedby="notes-error">
+              <p class="field__error" id="notes-error"></p>
+            </div>
+
+            <button type="submit" class="btn btn--primary btn--block">放进冰箱</button>
+          </form>
+        </section>
+
+        <section class="card" aria-labelledby="food-list-title">
+          <h2 id="food-list-title">冰箱里的食材</h2>
+          <p id="food-list-empty" class="muted" hidden>冰箱里还没有食材，先登记一个吧。</p>
+          <ul id="food-list" class="food-list"></ul>
+        </section>
+      </div>
+    </div>
   </main>
 
   <footer class="site-footer container">IceBox 冰箱菜谱</footer>
-</body>
+  </body>
 </html>

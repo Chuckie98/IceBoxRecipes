@@ -13,6 +13,21 @@ CREATE TABLE IF NOT EXISTS users (
     password_hash TEXT    NOT NULL,
     created_at    TEXT    NOT NULL DEFAULT (datetime('now'))
 );
+
+CREATE TABLE IF NOT EXISTS foods (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id       INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    name          TEXT    NOT NULL,
+    category      TEXT    NOT NULL,
+    quantity      REAL    NOT NULL,
+    unit          TEXT    NOT NULL,
+    expires_on    TEXT    NOT NULL,  -- 到期日期，格式 YYYY-MM-DD
+    notes         TEXT    NOT NULL DEFAULT '',
+    created_at    TEXT    NOT NULL DEFAULT (datetime('now'))
+);
+
+-- 食材列表按到期日期排序，按 (用户, 到期日期) 建索引
+CREATE INDEX IF NOT EXISTS idx_foods_user_expires_on ON foods (user_id, expires_on);
 """
 
 
