@@ -11,6 +11,7 @@ from werkzeug.exceptions import HTTPException
 from auth import bp as auth_bp
 from db import close_db, init_db
 from foods import bp as foods_bp
+from recipes import bp as recipes_bp
 
 ROOT = Path(__file__).resolve().parent
 
@@ -20,6 +21,7 @@ PAGES = {
     "/login": "login.html",
     "/register": "register.html",
     "/fridge": "fridge.html",
+    "/recipes": "recipes.html",
 }
 
 
@@ -65,6 +67,7 @@ def create_app(instance_dir=None, config=None):
     app.teardown_appcontext(close_db)
     app.register_blueprint(auth_bp)
     app.register_blueprint(foods_bp)
+    app.register_blueprint(recipes_bp)
 
     with app.app_context():
         init_db()

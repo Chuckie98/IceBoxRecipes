@@ -41,6 +41,8 @@ const API = (() => {
     updateFood: (id, body) => request(`/api/foods/${id}`, { method: "PATCH", body }),
     // 删除成功返回 204，没有响应体
     deleteFood: (id) => request(`/api/foods/${id}`, { method: "DELETE" }),
+    // 菜谱推荐：返回 { recipes: [...] }，按能用上的食材从多到少排列
+    suggestedRecipes: () => request("/api/recipes"),
   };
 })();
 
@@ -236,6 +238,7 @@ async function renderNav() {
   if (user) {
     const fridgeLink = navLink("/fridge", "我的冰箱", "fridge");
     links.appendChild(fridgeLink);
+    links.appendChild(navLink("/recipes", "菜谱", "recipes"));
     // 登录时顺带拉一次食材，给「我的冰箱」加过期 / 今天到期的数量徽标。
     // 放在导航渲染之后异步进行，拉取失败就不显示徽标，不影响导航展示
     API.listFoods()

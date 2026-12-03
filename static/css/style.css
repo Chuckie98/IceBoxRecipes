@@ -648,6 +648,105 @@ a:hover {
   font-size: 14px;
 }
 
+/* ---------- 菜谱推荐 ---------- */
+
+/* 卡片栅格：宽度足够时两列，窄屏自动变一列 */
+.recipe-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+.recipe {
+  padding: 20px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.recipe__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.recipe__name {
+  margin: 0;
+  font-size: 17px;
+}
+
+/* 能做程度：马上能做（绿）/ 还缺 N 种（黄）/ 食材都不齐（灰） */
+.recipe__status {
+  flex-shrink: 0;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.recipe__status--ready {
+  background: var(--color-primary-light);
+  color: var(--color-primary-dark);
+}
+
+.recipe__status--partial {
+  background: #fff3df;
+  color: #9a5b00;
+}
+
+.recipe__status--none {
+  background: var(--color-bg);
+  color: var(--color-muted);
+}
+
+.recipe__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 14px;
+}
+
+.recipe__line:empty {
+  display: none;
+}
+
+.recipe__line-label {
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+/* 食材标签：能用上的绿色实底，还缺的灰色虚线框 */
+.chip {
+  display: inline-block;
+  padding: 1px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+}
+
+.chip--have {
+  background: var(--color-primary-light);
+  color: var(--color-primary-dark);
+}
+
+.chip--missing {
+  background: var(--color-bg);
+  color: var(--color-muted);
+  border: 1px dashed var(--color-border);
+}
+
+.recipe__steps {
+  margin: 10px 0 0;
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
 /* ---------- 页脚 ---------- */
 
 .site-footer {

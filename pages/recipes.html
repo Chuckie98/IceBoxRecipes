@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>菜谱推荐 - IceBox 冰箱菜谱</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <script src="/static/js/main.js" defer></script>
+  <script src="/static/js/recipes.js" defer></script>
+</head>
+<body data-page="recipes">
+  <header class="site-header">
+    <nav id="site-nav" class="nav container" aria-label="主导航"></nav>
+  </header>
+
+  <main class="page container">
+    <h1 class="page-title">菜谱推荐</h1>
+
+    <p id="recipes-error" class="alert alert--danger" role="alert" hidden></p>
+
+    <!-- 确认已登录后才显示，避免未登录时闪现内容 -->
+    <div id="recipes-content" hidden>
+      <p class="page-subtitle muted">按你冰箱里能用上的食材从多到少排列；按主要食材匹配，默认油盐酱醋家里都有。<a href="/fridge">去登记食材 →</a></p>
+      <p id="recipes-empty" class="muted" hidden>冰箱里还没有能用的食材，先去登记几个吧。</p>
+      <ul id="recipe-list" class="recipe-list"></ul>
+    </div>
+  </main>
+
+  <footer class="site-footer container">IceBox 冰箱菜谱</footer>
+  </body>
+</html>
