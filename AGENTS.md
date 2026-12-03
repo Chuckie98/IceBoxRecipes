@@ -18,7 +18,7 @@ IceBox 冰箱菜谱网站项目的工作区说明。ZCode 在本工作区每次�
 
 ## 版本管理
 
-- 每次代码修改完成后都要提交到 GitHub 用于跟踪版本（commit 并 push 到 `main`）。
+- 每次新代码修改都要重新提交一个新的 commit 节点，并同步到 GitHub：每完成一处新的代码修改就单独提交一次（新建提交，不要用 amend 并入上一次的提交），提交后立即 push 到 `main`，保持远程与本地同步。
 - 远程仓库：`https://github.com/Chuckie98/IceBoxRecipes.git`（`origin`），默认分支 `main`。
 - 提交身份（`user.name` / `user.email`）配置在本仓库的本地 git config 中；本机没有全局配置。
 
