@@ -70,6 +70,44 @@ function todayDate() {
   return new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
 }
 
+// 距离到期不超过这么多天的食材算「即将到期」，列表标记和到期提醒共用
+const EXPIRING_SOON_DAYS = 3;
+
+// 距离到期天数：0 表示今天到期，负数表示已过期 N 天
+function daysUntilExpiry(expiresOn) {
+  return Math.round((parseDate(expiresOn) - todayDate()) / 86400000);
+}
+
+// 把食材按到期情况分组，到期提醒的各个展示位置共用同一份结果：
+// expired 已过期 / today 今天到期 / soon 即将到期（1 ~ EXPIRING_SOON_DAYS 天）
+function summarizeFoods(foods) {
+  const groups = { expired: [], today: [], soon: [] };
+  foods.forEach((food) => {
+    const days = daysUntilExpiry(food.expires_on);
+    if (days < 0) groups.expired.push(food);
+    else if (days === 0) groups.today.push(food);
+    else if (days <= EXPIRING_SOON_DAYS) groups.soon.push(food);
+  });
+  return groups;
+}
+
+// 拼到期提醒文案；没有需要关注的食材时返回空字符串。
+// 名称最多列 5 个，超出时显示「等 N 样」，避免文案过长
+function expiryReminderText(groups) {
+  const names = (list) =>
+    list.slice(0, 5).map((food) => food.name).join("、") + (list.length > 5 ? ` 等 ${list.length} 样` : "");
+  const parts = [];
+  if (groups.expired.length) parts.push(`${names(groups.expired)} 已过期`);
+  if (groups.today.length) parts.push(`${names(groups.today)} 今天到期`);
+  if (groups.soon.length) parts.push(`${names(groups.soon)} ${EXPIRING_SOON_DAYS} 天内到期`);
+  return parts.length ? `到期提醒：${parts.join("；")}，优先吃掉快过期的食材。` : "";
+}
+
+// 提醒横条的严重级别：有过期或今天到期的用红色，只有即将到期的用黄色
+function expiryAlertClass(groups) {
+  return groups.expired.length || groups.today.length ? "alert--danger" : "alert--warning";
+}
+
 // 校验规则，与后端 auth.py、foods.py 保持一致：通过返回 true，否则返回错误提示
 const Validators = {
   username(value) {
@@ -196,7 +234,17 @@ async function renderNav() {
   links.appendChild(navLink("/", "首页", "index"));
 
   if (user) {
-    links.appendChild(navLink("/fridge", "我的冰箱", "fridge"));
+    const fridgeLink = navLink("/fridge", "我的冰箱", "fridge");
+    links.appendChild(fridgeLink);
+    // 登录时顺带拉一次食材，给「我的冰箱」加过期 / 今天到期的数量徽标。
+    // 放在导航渲染之后异步进行，拉取失败就不显示徽标，不影响导航展示
+    API.listFoods()
+      .then((data) => {
+        const groups = summarizeFoods(data.foods);
+        const count = groups.expired.length + groups.today.length;
+        if (count > 0) fridgeLink.appendChild(createElement("span", "nav__badge", String(count)));
+      })
+      .catch(() => {});
     links.appendChild(createElement("span", "nav__user", `你好，${user.username}`));
     const logoutButton = createElement("button", "btn btn--ghost btn--small", "退出");
     logoutButton.type = "button";

@@ -125,6 +125,22 @@ a:hover {
   color: var(--color-muted);
 }
 
+/* 导航链接上的数量徽标：「我的冰箱」旁提醒过期 / 今天到期的食材数 */
+.nav__badge {
+  display: inline-block;
+  min-width: 18px;
+  margin-left: 6px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--color-danger);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+  vertical-align: 1px;
+}
+
 /* ---------- 按钮 ---------- */
 
 .btn {
@@ -222,6 +238,12 @@ a:hover {
 
 .hero__welcome {
   color: var(--color-muted);
+}
+
+/* 登录后首屏的到期提醒横条 */
+.hero .alert {
+  max-width: 640px;
+  margin: 24px auto 0;
 }
 
 .features {
@@ -377,6 +399,13 @@ a:hover {
   background: var(--color-primary-light);
   border-color: #b9dfc9;
   color: var(--color-primary-dark);
+}
+
+/* 黄色告警：食材即将到期，还没有过期 */
+.alert--warning {
+  background: #fff3df;
+  border-color: #f0d9a8;
+  color: #9a5b00;
 }
 
 /* ---------- 我的冰箱 ---------- */

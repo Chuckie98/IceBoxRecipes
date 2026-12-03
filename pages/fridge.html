@@ -23,6 +23,9 @@
     <div id="fridge-content" hidden>
       <p class="page-subtitle muted">你好，<strong id="fridge-username"></strong>！把放进去的食材记下来，到期前提醒你。</p>
 
+      <!-- 到期提醒横条：有过期 / 今天到期 / 即将到期的食材时显示 -->
+      <p id="expiry-alert" class="alert" role="status" hidden></p>
+
       <div class="fridge-layout">
         <section class="card" aria-labelledby="food-form-title">
           <h2 id="food-form-title">登记食材</h2>

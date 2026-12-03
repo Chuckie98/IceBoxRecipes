@@ -1,8 +1,5 @@
-// 我的冰箱页：登记食材、显示和管理食材列表（修改数量、编辑、删除）。
-// 未登录时跳到登录页，登录后会自动回到本页
-
-// 距离到期不超过这么多天的食材，在列表里用醒目颜色标出
-const EXPIRING_SOON_DAYS = 3;
+// 我的冰箱页：登记食材、显示和管理食材列表（修改数量、编辑、删除），
+// 页面顶部汇总展示到期提醒。未登录时跳到登录页，登录后会自动回到本页
 
 // 当前食材列表数据和列表项的行内操作状态（同一时间只有一个项处于某个状态）：
 // editingQuantityId 是「修改数量」的快速编辑，editingFoodId 是「编辑」整项，
@@ -41,12 +38,24 @@ function fillSelect(select, options, defaultOption) {
 
 // 根据到期日期算出状态文字和对应的样式类
 function expiryStatus(expiresOn) {
-  // 相差的天数：0 表示今天到期，负数表示已经过期
-  const days = Math.round((parseDate(expiresOn) - todayDate()) / 86400000);
+  const days = daysUntilExpiry(expiresOn);
   const text = days < 0 ? `已过期 ${-days} 天` : days === 0 ? "今天到期" : `还剩 ${days} 天`;
   const className =
     days < 0 ? "food__status--expired" : days <= EXPIRING_SOON_DAYS ? "food__status--soon" : "food__status--fresh";
   return { text, className };
+}
+
+// 页面顶部的到期提醒横条：没有需要关注的食材时隐藏
+function renderExpiryAlert(foods) {
+  const element = document.getElementById("expiry-alert");
+  const message = expiryReminderText(summarizeFoods(foods));
+  if (!message) {
+    element.hidden = true;
+    return;
+  }
+  element.textContent = message;
+  element.className = `alert ${expiryAlertClass(summarizeFoods(foods))}`;
+  element.hidden = false;
 }
 
 // 渲染食材列表；接口返回的顺序就是展示顺序（按到期日期从早到晚）
@@ -378,6 +387,7 @@ async function loadFoods() {
   try {
     currentFoods = (await API.listFoods()).foods;
     renderFoods(currentFoods);
+    renderExpiryAlert(currentFoods);
   } catch (error) {
     if (error.status === 401) {
       redirectToLogin();
