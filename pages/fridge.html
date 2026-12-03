@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>我的冰箱 - IceBox 冰箱菜谱</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <script src="/static/js/main.js" defer></script>
+  <script src="/static/js/fridge.js" defer></script>
+</head>
+<body data-page="fridge">
+  <header class="site-header">
+    <nav id="site-nav" class="nav container" aria-label="主导航"></nav>
+  </header>
+
+  <main class="page container">
+    <section class="card">
+      <h1>我的冰箱</h1>
+      <p>你好，<strong id="fridge-username"></strong>！</p>
+      <p class="muted">这里会显示你冰箱里的食材和保质期，功能正在开发中。</p>
+      <p id="fridge-error" class="alert alert--danger" role="alert" hidden></p>
+    </section>
+  </main>
+
+  <footer class="site-footer container">IceBox 冰箱菜谱</footer>
+</body>
+</html>

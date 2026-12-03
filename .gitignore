@@ -1,0 +1,14 @@
+# Python 运行时与打包产物
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# 运行时数据（数据库、密钥），每个环境各自生成
+instance/
+
+# 编辑器与系统文件
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

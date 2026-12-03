@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>登录 - IceBox 冰箱菜谱</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <script src="/static/js/main.js" defer></script>
+  <script src="/static/js/login.js" defer></script>
+</head>
+<body data-page="login">
+  <header class="site-header">
+    <nav id="site-nav" class="nav container" aria-label="主导航"></nav>
+  </header>
+
+  <main class="auth-page container">
+    <div class="auth-card">
+      <h1>登录</h1>
+      <p class="auth-card__subtitle">还没有账号？<a href="/register">立即注册</a></p>
+
+      <div id="form-alert" class="alert alert--danger" role="alert" hidden></div>
+
+      <form id="login-form" novalidate>
+        <div class="field">
+          <label for="account">用户名或邮箱</label>
+          <input id="account" name="account" type="text" autocomplete="username" autofocus>
+          <p class="field__error" id="account-error"></p>
+        </div>
+
+        <div class="field">
+          <label for="password">密码</label>
+          <input id="password" name="password" type="password" autocomplete="current-password">
+          <p class="field__error" id="password-error"></p>
+        </div>
+
+        <button type="submit" class="btn btn--primary btn--block">登录</button>
+      </form>
+    </div>
+  </main>
+
+  <footer class="site-footer container">IceBox 冰箱菜谱</footer>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>注册 - IceBox 冰箱菜谱</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <script src="/static/js/main.js" defer></script>
+  <script src="/static/js/register.js" defer></script>
+</head>
+<body data-page="register">
+  <header class="site-header">
+    <nav id="site-nav" class="nav container" aria-label="主导航"></nav>
+  </header>
+
+  <main class="auth-page container">
+    <div class="auth-card">
+      <h1>注册</h1>
+      <p class="auth-card__subtitle">已有账号？<a href="/login">直接登录</a></p>
+
+      <div id="form-alert" class="alert alert--danger" role="alert" hidden></div>
+
+      <form id="register-form" novalidate>
+        <div class="field">
+          <label for="username">用户名</label>
+          <input id="username" name="username" type="text" autocomplete="username" aria-describedby="username-hint username-error" autofocus>
+          <p class="field__hint" id="username-hint">2~20 个字符，可用字母、数字、下划线或中文</p>
+          <p class="field__error" id="username-error"></p>
+        </div>
+
+        <div class="field">
+          <label for="email">邮箱</label>
+          <input id="email" name="email" type="email" autocomplete="email" aria-describedby="email-error">
+          <p class="field__error" id="email-error"></p>
+        </div>
+
+        <div class="field">
+          <label for="password">密码</label>
+          <input id="password" name="password" type="password" autocomplete="new-password" aria-describedby="password-hint password-error">
+          <p class="field__hint" id="password-hint">8~64 位，需同时包含字母和数字</p>
+          <p class="field__error" id="password-error"></p>
+        </div>
+
+        <div class="field">
+          <label for="confirm-password">确认密码</label>
+          <input id="confirm-password" name="confirm-password" type="password" autocomplete="new-password" aria-describedby="confirm-password-error">
+          <p class="field__error" id="confirm-password-error"></p>
+        </div>
+
+        <button type="submit" class="btn btn--primary btn--block">注册</button>
+      </form>
+    </div>
+  </main>
+
+  <footer class="site-footer container">IceBox 冰箱菜谱</footer>
+</body>
+</html>
