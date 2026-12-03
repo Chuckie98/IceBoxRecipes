@@ -1,7 +1,11 @@
-// 我的冰箱页：登记食材、显示食材列表。未登录时跳到登录页，登录后会自动回到本页
+// 我的冰箱页：登记食材、显示和管理食材列表。未登录时跳到登录页，登录后会自动回到本页
 
 // 距离到期不超过这么多天的食材，在列表里用醒目颜色标出
 const EXPIRING_SOON_DAYS = 3;
+
+// 当前食材列表数据和正在修改数量的食材 id，renderFoods 依据它们渲染
+let currentFoods = [];
+let editingQuantityId = null;
 
 // 跳到登录页，登录后会自动回到本页
 function redirectToLogin() {
@@ -43,7 +47,7 @@ function renderFoods(foods) {
     name.appendChild(createElement("span", "tag", food.category));
 
     const info = createElement("div", "food__info");
-    info.append(name, createElement("div", "food__meta", `${food.quantity} ${food.unit} · ${food.expires_on} 到期`));
+    info.append(name, food.id === editingQuantityId ? quantityEditor(food) : foodMeta(food));
     if (food.notes) info.appendChild(createElement("div", "food__notes", `备注：${food.notes}`));
 
     const status = expiryStatus(food.expires_on);
@@ -55,10 +59,103 @@ function renderFoods(foods) {
   emptyElement.hidden = foods.length > 0;
 }
 
+// 数量行：数量文本 + 「修改数量」按钮
+function foodMeta(food) {
+  const meta = createElement("div", "food__meta", `${food.quantity} ${food.unit} · ${food.expires_on} 到期`);
+  const editButton = createElement("button", "food__edit", "修改数量");
+  editButton.type = "button";
+  editButton.addEventListener("click", () => {
+    editingQuantityId = food.id;
+    renderFoods(currentFoods);
+  });
+  meta.appendChild(editButton);
+  return meta;
+}
+
+// 数量编辑器：输入框 + 单位 + 保存 / 取消，回车保存、Esc 取消
+function quantityEditor(food) {
+  const editor = createElement("div", "food__qty-editor");
+
+  const input = createElement("input");
+  input.type = "number";
+  input.min = "0";
+  input.max = "9999";
+  input.step = "0.01";
+  input.inputMode = "decimal";
+  input.value = String(food.quantity);
+  input.setAttribute("aria-label", `${food.name}的新数量`);
+
+  const errorElement = createElement("p", "food__error");
+  errorElement.hidden = true;
+
+  const showEditorError = (message) => {
+    errorElement.textContent = message;
+    errorElement.hidden = false;
+    input.setAttribute("aria-invalid", "true");
+  };
+
+  const cancel = () => {
+    editingQuantityId = null;
+    renderFoods(currentFoods);
+  };
+
+  const save = async () => {
+    const quantity = input.value.trim();
+    const check = Validators.foodQuantity(quantity);
+    if (check !== true) {
+      showEditorError(check);
+      return;
+    }
+
+    UI.setLoading(saveButton, true);
+    try {
+      await API.updateFood(food.id, { quantity: Number(quantity) });
+      editingQuantityId = null;
+      await loadFoods();
+    } catch (error) {
+      if (error.status === 401) {
+        redirectToLogin();
+        return;
+      }
+      UI.setLoading(saveButton, false);
+      showEditorError(error.message);
+      // 404 说明列表已过期（食材已被删除），刷新列表后编辑器会随条目一起消失
+      if (error.status === 404) await loadFoods();
+    }
+  };
+
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      save();
+    } else if (event.key === "Escape") {
+      cancel();
+    }
+  });
+
+  const saveButton = createElement("button", "btn btn--primary btn--small", "保存");
+  saveButton.type = "button";
+  saveButton.addEventListener("click", save);
+
+  const cancelButton = createElement("button", "btn btn--ghost btn--small", "取消");
+  cancelButton.type = "button";
+  cancelButton.addEventListener("click", cancel);
+
+  editor.append(input, createElement("span", "food__qty-unit", food.unit), saveButton, cancelButton, errorElement);
+
+  // 渲染完成后把焦点放进输入框并全选，方便直接输入新数量
+  queueMicrotask(() => {
+    input.focus();
+    input.select();
+  });
+  return editor;
+}
+
 // 拉取食材列表并渲染
 async function loadFoods() {
   try {
-    renderFoods((await API.listFoods()).foods);
+    currentFoods = (await API.listFoods()).foods;
+    renderFoods(currentFoods);
   } catch (error) {
     if (error.status === 401) {
       redirectToLogin();

@@ -484,6 +484,64 @@ a:hover {
   color: var(--color-danger);
 }
 
+/* 数量行里的「修改数量」文字按钮 */
+.food__edit {
+  margin-left: 10px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-primary);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.food__edit:hover {
+  text-decoration: underline;
+}
+
+/* 数量行内编辑：输入框 + 单位 + 保存 / 取消 */
+.food__qty-editor {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.food__qty-editor input {
+  width: 90px;
+  padding: 6px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.food__qty-editor input:focus {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+  border-color: var(--color-primary);
+}
+
+.food__qty-editor input[aria-invalid="true"] {
+  border-color: var(--color-danger);
+}
+
+.food__qty-unit {
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
+/* 行内编辑的错误提示，独占一行 */
+.food__error {
+  margin: 0;
+  flex-basis: 100%;
+  font-size: 13px;
+  color: var(--color-danger);
+}
+
 /* ---------- 页脚 ---------- */
 
 .site-footer {

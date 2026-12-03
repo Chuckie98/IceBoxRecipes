@@ -151,6 +151,89 @@ class FoodsTestCase(unittest.TestCase):
         other_names = [food["name"] for food in other.get("/api/foods").get_json()["foods"]]
         self.assertEqual(other_names, ["三文鱼"])
 
+    # ---------- 修改数量 ----------
+
+    def create_one(self, **overrides):
+        """登记一条食材并返回它的 id"""
+        response = self.add_food(**overrides)
+        self.assertEqual(response.status_code, 201)
+        return response.get_json()["food"]["id"]
+
+    def update_quantity(self, food_id, client=None, quantity=5):
+        return (client or self.client).patch(f"/api/foods/{food_id}", json={"quantity": quantity})
+
+    def test_update_changes_quantity(self):
+        self.register(self.client, "fridge_01")
+        food_id = self.create_one()
+        response = self.update_quantity(food_id, quantity=2.5)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.get_json()["food"]["quantity"], 2.5)
+        self.assertEqual(self.client.get("/api/foods").get_json()["foods"][0]["quantity"], 2.5)
+        # 数值不变时也视为修改成功
+        self.assertEqual(self.update_quantity(food_id, quantity=2.5).status_code, 200)
+
+    def test_update_keeps_other_fields(self):
+        self.register(self.client, "fridge_01")
+        food_id = self.create_one(name="鸡蛋", quantity=6)
+        self.update_quantity(food_id, quantity=3)
+        food = self.client.get("/api/foods").get_json()["foods"][0]
+        self.assertEqual(food["quantity"], 3)
+        self.assertEqual(food["name"], "鸡蛋")
+        self.assertEqual(food["unit"], "个")
+
+    def test_update_requires_login(self):
+        self.assertEqual(self.update_quantity(1).status_code, 401)
+
+    def test_update_requires_json(self):
+        self.register(self.client, "fridge_01")
+        response = self.client.patch(
+            f"/api/foods/{self.create_one()}", data="quantity=5", content_type="application/x-www-form-urlencoded"
+        )
+        self.assertEqual(response.status_code, 400)
+
+    def test_update_rejects_non_object_json_body(self):
+        self.register(self.client, "fridge_01")
+        food_id = self.create_one()
+        for body in ([1], "文字", None):
+            with self.subTest(body=body):
+                response = self.client.patch(f"/api/foods/{food_id}", json=body)
+                self.assertEqual(response.status_code, 400)
+                self.assertIn("error", response.get_json())
+
+    def test_update_validation_errors(self):
+        self.register(self.client, "fridge_01")
+        food_id = self.create_one()
+        for quantity in (0, -1, 10000, 0.123, "3", True, None):
+            with self.subTest(quantity=quantity):
+                response = self.update_quantity(food_id, quantity=quantity)
+                self.assertEqual(response.status_code, 400)
+                self.assertEqual(response.get_json()["field"], "quantity")
+        # 非法请求不能改动数据
+        self.assertEqual(self.client.get("/api/foods").get_json()["foods"][0]["quantity"], 3)
+
+    def test_update_missing_food_returns_404(self):
+        self.register(self.client, "fridge_01")
+        response = self.update_quantity(999)
+        self.assertEqual(response.status_code, 404)
+        self.assertIn("error", response.get_json())
+
+    def test_update_only_own_food(self):
+        self.register(self.client, "fridge_01")
+        food_id = self.create_one(name="西红柿")
+        other = self.app.test_client()
+        self.register(other, "fridge_02")
+        # 改别人的食材按 404 处理，数据保持不变
+        response = self.update_quantity(food_id, client=other, quantity=99)
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(self.client.get("/api/foods").get_json()["foods"][0]["quantity"], 3)
+
+    def test_update_invalid_id_returns_404(self):
+        self.register(self.client, "fridge_01")
+        for path in ("/api/foods/abc", "/api/foods/0", "/api/foods/-1"):
+            with self.subTest(path=path):
+                response = self.client.patch(path, json={"quantity": 1})
+                self.assertEqual(response.status_code, 404)
+
 
 if __name__ == "__main__":
     unittest.main()

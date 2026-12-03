@@ -35,9 +35,10 @@ const API = (() => {
     register: (body) => request("/api/register", { method: "POST", body }),
     login: (body) => request("/api/login", { method: "POST", body }),
     logout: () => request("/api/logout", { method: "POST" }),
-    // 食材：listFoods 返回 { foods: [...] }，createFood 返回 { food: {...} }
+    // 食材：listFoods 返回 { foods: [...] }，createFood / updateFood 返回 { food: {...} }
     listFoods: () => request("/api/foods"),
     createFood: (body) => request("/api/foods", { method: "POST", body }),
+    updateFood: (id, body) => request(`/api/foods/${id}`, { method: "PATCH", body }),
   };
 })();
 
