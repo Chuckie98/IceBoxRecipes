@@ -306,6 +306,39 @@ class FoodsTestCase(unittest.TestCase):
         self.assertEqual(food["id"], food_id)
         self.assertNotIn("user_id", food)
 
+    # ---------- 删除 ----------
+
+    def test_delete_removes_food(self):
+        self.register(self.client, "fridge_01")
+        food_id = self.create_one()
+        response = self.client.delete(f"/api/foods/{food_id}")
+        self.assertEqual(response.status_code, 204)
+        self.assertEqual(self.client.get("/api/foods").get_json()["foods"], [])
+
+    def test_delete_requires_login(self):
+        self.assertEqual(self.client.delete("/api/foods/1").status_code, 401)
+
+    def test_delete_missing_food_returns_404(self):
+        self.register(self.client, "fridge_01")
+        response = self.client.delete("/api/foods/999")
+        self.assertEqual(response.status_code, 404)
+        self.assertIn("error", response.get_json())
+
+    def test_delete_only_own_food(self):
+        self.register(self.client, "fridge_01")
+        food_id = self.create_one(name="西红柿")
+        other = self.app.test_client()
+        self.register(other, "fridge_02")
+        # 删别人的食材按 404 处理，数据保持不变
+        self.assertEqual(other.delete(f"/api/foods/{food_id}").status_code, 404)
+        self.assertEqual(len(self.client.get("/api/foods").get_json()["foods"]), 1)
+
+    def test_delete_invalid_id_returns_404(self):
+        self.register(self.client, "fridge_01")
+        for path in ("/api/foods/abc", "/api/foods/0", "/api/foods/-1"):
+            with self.subTest(path=path):
+                self.assertEqual(self.client.delete(path).status_code, 404)
+
 
 if __name__ == "__main__":
     unittest.main()

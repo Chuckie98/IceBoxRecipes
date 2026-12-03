@@ -187,6 +187,22 @@ def update_food(food_id):
     return {"food": dict(food)}
 
 
+@bp.delete("/foods/<int:food_id>")
+def delete_food(food_id):
+    user = current_user()
+    if user is None:
+        return {"error": "未登录"}, 401
+
+    db = get_db()
+    # WHERE 带上 user_id：别人的食材和不存在的一样按 404 处理，不暴露存在性
+    cursor = db.execute("DELETE FROM foods WHERE id = ? AND user_id = ?", (food_id, user["id"]))
+    if cursor.rowcount == 0:
+        return {"error": "食材不存在或已被删除"}, 404
+    db.commit()
+    # 204 No Content：删除成功没有需要返回的内容
+    return "", 204
+
+
 @bp.get("/foods")
 def list_foods():
     user = current_user()

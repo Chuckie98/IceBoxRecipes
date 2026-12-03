@@ -1,19 +1,22 @@
-// 我的冰箱页：登记食材、显示和管理食材列表（修改数量、编辑）。
+// 我的冰箱页：登记食材、显示和管理食材列表（修改数量、编辑、删除）。
 // 未登录时跳到登录页，登录后会自动回到本页
 
 // 距离到期不超过这么多天的食材，在列表里用醒目颜色标出
 const EXPIRING_SOON_DAYS = 3;
 
 // 当前食材列表数据和列表项的行内操作状态（同一时间只有一个项处于某个状态）：
-// editingQuantityId 是「修改数量」的快速编辑，editingFoodId 是「编辑」整项
+// editingQuantityId 是「修改数量」的快速编辑，editingFoodId 是「编辑」整项，
+// deletingId 是「删除」的二次确认
 let currentFoods = [];
 let editingQuantityId = null;
 let editingFoodId = null;
+let deletingId = null;
 
 // 关闭所有行内操作状态并重绘列表
 function closeItemEditors() {
   editingQuantityId = null;
   editingFoodId = null;
+  deletingId = null;
   renderFoods(currentFoods);
 }
 
@@ -59,6 +62,8 @@ function renderFoods(foods) {
     const info = createElement("div", "food__info");
     if (food.id === editingFoodId) {
       info.appendChild(foodEditor(food));
+    } else if (food.id === deletingId) {
+      info.appendChild(deleteConfirm(food));
     } else {
       info.append(name, foodMeta(food));
       if (food.notes) info.appendChild(createElement("div", "food__notes", `备注：${food.notes}`));
@@ -73,7 +78,7 @@ function renderFoods(foods) {
   emptyElement.hidden = foods.length > 0;
 }
 
-// 数量行：数量文本 + 「修改数量 / 编辑」按钮
+// 数量行：数量文本 + 「修改数量 / 编辑 / 删除」按钮
 function foodMeta(food) {
   const meta = createElement("div", "food__meta", `${food.quantity} ${food.unit} · ${food.expires_on} 到期`);
 
@@ -81,6 +86,7 @@ function foodMeta(food) {
   editQuantityButton.type = "button";
   editQuantityButton.addEventListener("click", () => {
     editingFoodId = null;
+    deletingId = null;
     editingQuantityId = food.id;
     renderFoods(currentFoods);
   });
@@ -89,11 +95,21 @@ function foodMeta(food) {
   editButton.type = "button";
   editButton.addEventListener("click", () => {
     editingQuantityId = null;
+    deletingId = null;
     editingFoodId = food.id;
     renderFoods(currentFoods);
   });
 
-  meta.append(editQuantityButton, editButton);
+  const deleteButton = createElement("button", "food__edit food__edit--danger", "删除");
+  deleteButton.type = "button";
+  deleteButton.addEventListener("click", () => {
+    editingQuantityId = null;
+    editingFoodId = null;
+    deletingId = food.id;
+    renderFoods(currentFoods);
+  });
+
+  meta.append(editQuantityButton, editButton, deleteButton);
   return meta;
 }
 
@@ -317,6 +333,44 @@ function foodEditor(food) {
   // 渲染完成后把焦点放进名称输入框
   queueMicrotask(() => nameInput.focus());
   return form;
+}
+
+// 删除的行内二次确认：删除不可恢复，先确认一次再调接口
+function deleteConfirm(food) {
+  const confirmBox = createElement("div", "food__confirm");
+  confirmBox.appendChild(
+    createElement("span", "food__confirm-text", `吃掉或扔掉了？确定要删除「${food.name}」吗？删除后不能恢复。`),
+  );
+
+  const confirmButton = createElement("button", "btn btn--danger btn--small", "删除");
+  confirmButton.type = "button";
+  confirmButton.addEventListener("click", async () => {
+    UI.setLoading(confirmButton, true);
+    try {
+      await API.deleteFood(food.id);
+      closeItemEditors();
+      await loadFoods();
+    } catch (error) {
+      if (error.status === 401) {
+        redirectToLogin();
+        return;
+      }
+      UI.setLoading(confirmButton, false);
+      if (error.status === 404) {
+        // 404 说明列表已过期（食材已被删除），刷新列表后确认条会随条目一起消失
+        await loadFoods();
+      } else {
+        showError(error.message);
+      }
+    }
+  });
+
+  const cancelButton = createElement("button", "btn btn--ghost btn--small", "取消");
+  cancelButton.type = "button";
+  cancelButton.addEventListener("click", closeItemEditors);
+
+  confirmBox.append(confirmButton, cancelButton);
+  return confirmBox;
 }
 
 // 拉取食材列表并渲染

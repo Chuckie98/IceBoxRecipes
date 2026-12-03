@@ -591,6 +591,34 @@ a:hover {
   gap: 8px;
 }
 
+/* 「删除」文字按钮用红色和其他操作区分开 */
+.food__edit--danger {
+  color: var(--color-danger);
+}
+
+/* 危险操作按钮：删除确认条里用 */
+.btn--danger {
+  background: var(--color-danger);
+  color: #ffffff;
+}
+
+.btn--danger:hover {
+  background: #a93226;
+}
+
+/* 删除的行内确认条 */
+.food__confirm {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.food__confirm-text {
+  flex-basis: 100%;
+  font-size: 14px;
+}
+
 /* ---------- 页脚 ---------- */
 
 .site-footer {

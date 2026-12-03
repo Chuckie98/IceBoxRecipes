@@ -39,6 +39,8 @@ const API = (() => {
     listFoods: () => request("/api/foods"),
     createFood: (body) => request("/api/foods", { method: "POST", body }),
     updateFood: (id, body) => request(`/api/foods/${id}`, { method: "PATCH", body }),
+    // 删除成功返回 204，没有响应体
+    deleteFood: (id) => request(`/api/foods/${id}`, { method: "DELETE" }),
   };
 })();
 
