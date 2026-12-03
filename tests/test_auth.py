@@ -81,6 +81,12 @@ class AuthTestCase(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 400)
 
+    def test_register_rejects_non_object_json_body(self):
+        # 请求体是 JSON 但不是对象时，按校验失败返回 400，而不是报 500
+        response = self.client.post("/api/register", json=[1])
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("error", response.get_json())
+
     # ---------- 登录 / 退出 ----------
 
     def test_login_with_username_or_email(self):
@@ -106,6 +112,12 @@ class AuthTestCase(unittest.TestCase):
             self.assertEqual(self.login(password="wrongpass1").status_code, 401)
         # 连续失败达到上限后，即使密码正确也会被限流
         self.assertEqual(self.login().status_code, 429)
+
+    def test_login_rejects_non_object_json_body(self):
+        # 请求体是 JSON 但不是对象时，按校验失败返回 400，而不是报 500
+        response = self.client.post("/api/login", json=[1])
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("error", response.get_json())
 
     def test_logout_clears_session(self):
         self.register()

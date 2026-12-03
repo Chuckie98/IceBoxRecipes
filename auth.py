@@ -36,6 +36,12 @@ def _text(value):
     return value.strip() if isinstance(value, str) else ""
 
 
+def _json_object():
+    """读取 JSON 请求体；请求体缺失或不是 JSON 对象（例如数组）时返回空字典。"""
+    data = request.get_json(silent=True)
+    return data if isinstance(data, dict) else {}
+
+
 def _password_valid(password):
     """密码需为 8~64 位，且同时包含字母和数字。"""
     if not isinstance(password, str) or not PASSWORD_MIN <= len(password) <= PASSWORD_MAX:
@@ -99,7 +105,7 @@ def require_json_body():
 
 @bp.post("/register")
 def register():
-    data = request.get_json(silent=True) or {}
+    data = _json_object()
     username = _text(data.get("username"))
     email = _text(data.get("email")).lower()
     password = data.get("password")
@@ -140,7 +146,7 @@ def register():
 
 @bp.post("/login")
 def login():
-    data = request.get_json(silent=True) or {}
+    data = _json_object()
     account = _text(data.get("account"))
     password = data.get("password")
     if not account or not isinstance(password, str) or not password:
