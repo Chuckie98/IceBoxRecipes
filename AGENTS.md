@@ -5,8 +5,8 @@ IceBox 冰箱菜谱网站项目的工作区说明。ZCode 在本工作区每次�
 ## 项目说明
 
 - 这是 **IceBox 冰箱菜谱**网站：提醒用户冰箱食材的保质期、剩余食材情况，并按剩余食材推荐菜谱。
-- 已完成：用户注册、登录、退出；食材登记、修改食材数量。
-- 待开发：食材删除、登记信息其他字段的修改、到期提醒、菜谱推荐。
+- 已完成：用户注册、登录、退出；食材登记、修改数量、编辑食材信息。
+- 待开发：食材删除、到期提醒、菜谱推荐。
 
 ## 语言
 
@@ -45,7 +45,7 @@ IceBox 冰箱菜谱网站项目的工作区说明。ZCode 在本工作区每次�
 - `run.py`：开发服务器入口
 - `app.py`：应用工厂 `create_app()`——配置、安全响应头、页面路由（`PAGES`）
 - `auth.py`：认证接口 `/api/register`、`/api/login`、`/api/logout`、`/api/me`
-- `foods.py`：食材接口 `/api/foods`（`POST` 登记、`GET` 列表、`PATCH /api/foods/<id>` 修改数量）；食材分类、单位等固定选项也定义在这里
+- `foods.py`：食材接口 `/api/foods`（`POST` 登记、`GET` 列表、`PATCH /api/foods/<id>` 修改，可只改部分字段）；食材分类、单位等固定选项也定义在这里
 - `db.py`：SQLite 连接与表结构（`SCHEMA`）
 - `pages/`：静态 HTML 页面；`static/css/`、`static/js/`：样式与脚本（页面脚本与页面同名）
 - `tests/`：unittest 集成测试

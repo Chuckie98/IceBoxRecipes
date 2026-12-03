@@ -234,6 +234,78 @@ class FoodsTestCase(unittest.TestCase):
                 response = self.client.patch(path, json={"quantity": 1})
                 self.assertEqual(response.status_code, 404)
 
+    # ---------- 编辑其他字段 ----------
+
+    def test_update_all_fields(self):
+        self.register(self.client, "fridge_01")
+        food_id = self.create_one()
+        response = self.client.patch(
+            f"/api/foods/{food_id}",
+            json={
+                "name": "鲜牛奶",
+                "category": "饮品",
+                "quantity": 2,
+                "unit": "盒",
+                "expires_on": days_from_today(10),
+                "notes": "开封了",
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        food = response.get_json()["food"]
+        self.assertEqual(
+            [food["name"], food["category"], food["quantity"], food["unit"], food["expires_on"], food["notes"]],
+            ["鲜牛奶", "饮品", 2, "盒", days_from_today(10), "开封了"],
+        )
+
+    def test_update_single_field_keeps_others(self):
+        self.register(self.client, "fridge_01")
+        food_id = self.create_one(name="鸡蛋", notes="放门上")
+        response = self.client.patch(f"/api/foods/{food_id}", json={"name": "土鸡蛋"})
+        self.assertEqual(response.status_code, 200)
+        food = self.client.get("/api/foods").get_json()["foods"][0]
+        self.assertEqual(food["name"], "土鸡蛋")
+        self.assertEqual(food["notes"], "放门上")
+
+    def test_update_allows_expired_date(self):
+        # 列表里允许已过期的食材，编辑时不应被迫改日期（和登记的规则不同）
+        self.register(self.client, "fridge_01")
+        food_id = self.create_one()
+        response = self.client.patch(f"/api/foods/{food_id}", json={"expires_on": days_from_today(-3)})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            self.client.get("/api/foods").get_json()["foods"][0]["expires_on"], days_from_today(-3)
+        )
+
+    def test_update_field_validation_errors(self):
+        self.register(self.client, "fridge_01")
+        food_id = self.create_one()
+        cases = [
+            ({"name": ""}, "name"),
+            ({"name": "菜" * 51}, "name"),
+            ({"category": "家电"}, "category"),
+            ({"unit": "桶"}, "unit"),
+            ({"expires_on": "2026/12/10"}, "expires_on"),
+            ({"expires_on": "2026-02-30"}, "expires_on"),
+            ({"notes": "记" * 201}, "notes"),
+        ]
+        for overrides, field in cases:
+            with self.subTest(overrides=overrides):
+                response = self.client.patch(f"/api/foods/{food_id}", json=overrides)
+                self.assertEqual(response.status_code, 400)
+                self.assertEqual(response.get_json()["field"], field)
+
+    def test_update_empty_or_unknown_fields_rejected(self):
+        self.register(self.client, "fridge_01")
+        food_id = self.create_one()
+        # 空请求体和只带内部字段的请求体都不能更新数据
+        for body in ({}, {"user_id": 2, "id": 99}):
+            with self.subTest(body=body):
+                response = self.client.patch(f"/api/foods/{food_id}", json=body)
+                self.assertEqual(response.status_code, 400)
+        food = self.client.get("/api/foods").get_json()["foods"][0]
+        self.assertEqual(food["id"], food_id)
+        self.assertNotIn("user_id", food)
+
 
 if __name__ == "__main__":
     unittest.main()

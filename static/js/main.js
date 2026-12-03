@@ -101,10 +101,12 @@ const Validators = {
   foodUnit(value) {
     return FOOD_UNITS.includes(value) ? true : "请选择数量单位";
   },
-  foodExpiryDate(value) {
+  // allowPast=true 用于「我的冰箱」的编辑表单：列表里允许已过期的食材，
+  // 编辑时不应被迫改日期；登记新食材（默认）不允许过去的日期
+  foodExpiryDate(value, { allowPast = false } = {}) {
     const date = parseDate(value);
     if (!date) return "请输入有效的到期日期";
-    return date >= todayDate() ? true : "到期日期不能早于今天";
+    return allowPast || date >= todayDate() ? true : "到期日期不能早于今天";
   },
   foodNotes(value) {
     return value.length <= 200 && !CONTROL_CHARACTERS.test(value)
