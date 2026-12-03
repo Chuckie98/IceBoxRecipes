@@ -237,6 +237,11 @@ function initFoodForm() {
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
+  // 表单一直在页面里（只是登录确认前隐藏着），提交处理器必须在脚本执行时就挂上：
+  // 如果等 API.me() 完成后再挂，这段空窗里提交表单会触发浏览器原生 GET 提交，
+  // 页面跳转、填的内容全部丢失
+  initFoodForm();
+
   let user;
   try {
     user = await API.me();
@@ -251,6 +256,5 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   document.getElementById("fridge-username").textContent = user.username;
   document.getElementById("fridge-content").hidden = false;
-  initFoodForm();
   await loadFoods();
 });
